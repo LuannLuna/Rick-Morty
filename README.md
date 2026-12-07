@@ -2,7 +2,7 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Por enquanto eu tenho só a base do projeto, com as duas abas vazias.
+> Ainda está em desenvolvimento. Por enquanto eu tenho a base do projeto e a camada de dados com testes. As telas ainda estão vazias.
 
 ## Como rodar
 
@@ -19,6 +19,15 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - **Swift 6.** O compilador ajuda a verificar a segurança de concorrência, e o isolamento padrão é o `MainActor`.
 - **REST**, como o enunciado indica.
 - **Nenhuma biblioteca externa**, visto que a própria plataforma já cobre o que o app precisa.
+
+## Dados e concorrência
+
+- As telas vão depender só do protocolo `CharacterRepository`. A implementação usa `URLSession` com async/await.
+- A requisição e o decode rodam fora do `MainActor` (`@concurrent`), então a UI não trava.
+- Os erros são tipados (`CharacterError`): sem conexão, não encontrado, erro do servidor, resposta inválida e cancelado.
+- Quando a busca não encontra nada, a API responde 404. Eu trato como lista vazia, não como erro.
+- A API manda um cache de 90 dias, então eu ignoro o cache local nas requisições. Assim o "tentar novamente" e a atualização trazem dados novos.
+- Os testes usam um `URLProtocol` falso, sem acessar a rede.
 
 ## Organização
 
