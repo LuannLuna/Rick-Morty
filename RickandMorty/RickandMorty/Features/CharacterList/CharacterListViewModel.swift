@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 
 /// State of the paginated character list.
@@ -20,8 +21,13 @@ final class CharacterListViewModel {
     private(set) var pageState: PageState = .idle
     /// Set when a refresh fails and the current list is kept.
     var refreshError: CharacterError?
+    /// Text typed in the search field.
+    var searchText = ""
+    /// Name filter of the results on screen.
+    private(set) var query = ""
 
     private let repository: any CharacterRepository
+    private let debounce: Duration
     private var nextPage: Int?
     /// Bumped on every reload so that older responses are discarded.
     private var generation = 0
@@ -32,11 +38,29 @@ final class CharacterListViewModel {
         if case .loaded(let characters) = state { characters.count } else { 0 }
     }
 
-    init(repository: any CharacterRepository) {
+    init(repository: any CharacterRepository, debounce: Duration = .milliseconds(400)) {
         self.repository = repository
+        self.debounce = debounce
     }
 
+    /// Loads the results for `searchText`, unless they are already on screen.
+    /// Cancelling the task while the user is still typing drops the search.
     func loadIfNeeded() async {
+        let term = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if term != query {
+            // Clearing the field is immediate; typing waits for a pause.
+            if !term.isEmpty {
+                do {
+                    try await Task.sleep(for: debounce)
+                } catch {
+                    return
+                }
+            }
+            query = term
+            nextPage = nil
+            pageState = .idle
+            state = .loading
+        }
         guard state == .loading else { return }
         await reload()
     }
@@ -51,7 +75,7 @@ final class CharacterListViewModel {
         generation += 1
         let current = generation
         do {
-            let page = try await repository.characters(page: 1, name: nil)
+            let page = try await repository.characters(page: 1, name: query)
             guard current == generation else { return }
             nextPage = page.nextPage
             pageState = .idle
@@ -82,7 +106,7 @@ final class CharacterListViewModel {
         pageState = .loading
         let current = generation
         do {
-            let result = try await repository.characters(page: page, name: nil)
+            let result = try await repository.characters(page: page, name: query)
             guard current == generation, case .loaded(let characters) = state else { return }
             let knownIDs = Set(characters.map(\.id))
             state = .loaded(characters + result.characters.filter { !knownIDs.contains($0.id) })

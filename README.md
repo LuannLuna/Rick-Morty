@@ -2,7 +2,7 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação. Busca, detalhe e favoritos ainda faltam.
+> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação e busca por nome. Detalhe e favoritos ainda faltam.
 
 ## Como rodar
 
@@ -36,6 +36,13 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - Se eu atualizar a lista enquanto uma página ainda está carregando, a resposta antiga é descartada.
 - O servidor limita muitas requisições seguidas (erro 429). Então tanto as páginas quanto as imagens tentam de novo sozinhas, com um intervalo cada vez maior. O erro só aparece se todas as tentativas falharem.
 
+## Busca
+
+- A busca é feita no servidor e espera uma pausa de 400 ms na digitação, para não fazer uma requisição por letra.
+- Eu uso o `.task(id:)` do SwiftUI: quando o texto muda, a tarefa anterior é cancelada, inclusive a requisição em andamento.
+- Além do cancelamento, a ViewModel descarta respostas antigas, então um resultado atrasado não sobrescreve o novo.
+- A paginação mantém o nome buscado, e limpar o campo volta para a lista completa na hora.
+
 ## Organização
 
 Eu vou criando as pastas conforme elas ganham código:
@@ -48,7 +55,7 @@ Eu vou criando as pastas conforme elas ganham código:
 
 ## Suposições
 
-- A busca por nome vai ser feita no servidor.
+- A busca por nome é feita no servidor, ignorando espaços no começo e no fim.
 - Os favoritos ficam só no aparelho, sem sincronização.
 
 ## Limitações e o que eu faria com mais tempo

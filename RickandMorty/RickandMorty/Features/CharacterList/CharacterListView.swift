@@ -8,17 +8,23 @@ struct CharacterListView: View {
     }
 
     var body: some View {
-        content
-            .task { await viewModel.loadIfNeeded() }
-            .alert(
-                "Não foi possível atualizar",
-                isPresented: isShowingRefreshError,
-                presenting: viewModel.refreshError
-            ) { _ in
-                Button("OK", role: .cancel) {}
-            } message: { error in
-                Text(error.message)
-            }
+        // A stable container keeps the search task alive while the content changes.
+        ZStack {
+            content
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .searchable(text: $viewModel.searchText, prompt: "Buscar por nome")
+        .autocorrectionDisabled()
+        .task(id: viewModel.searchText) { await viewModel.loadIfNeeded() }
+        .alert(
+            "Não foi possível atualizar",
+            isPresented: isShowingRefreshError,
+            presenting: viewModel.refreshError
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { error in
+            Text(error.message)
+        }
     }
 
     @ViewBuilder
@@ -27,7 +33,11 @@ struct CharacterListView: View {
         case .loading:
             ProgressView("Carregando personagens")
         case .empty:
-            ContentUnavailableView("Nenhum personagem encontrado", systemImage: "person.slash")
+            if viewModel.query.isEmpty {
+                ContentUnavailableView("Nenhum personagem encontrado", systemImage: "person.slash")
+            } else {
+                ContentUnavailableView.search(text: viewModel.query)
+            }
         case .failed(let error):
             ContentUnavailableView {
                 Label {
