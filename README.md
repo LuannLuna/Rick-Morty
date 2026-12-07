@@ -2,7 +2,7 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Por enquanto eu tenho a base do projeto e a camada de dados com testes. As telas ainda estão vazias.
+> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação. Busca, detalhe e favoritos ainda faltam.
 
 ## Como rodar
 
@@ -28,6 +28,13 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - Quando a busca não encontra nada, a API responde 404. Eu trato como lista vazia, não como erro.
 - A API manda um cache de 90 dias, então eu ignoro o cache local nas requisições. Assim o "tentar novamente" e a atualização trazem dados novos.
 - Os testes usam um `URLProtocol` falso, sem acessar a rede.
+
+## Lista e estados
+
+- A ViewModel é `@Observable` e roda no `MainActor`. O estado da tela é um enum (carregando, lista, vazio ou erro), então não existem combinações contraditórias.
+- A próxima página começa a carregar quando faltam 5 itens. Se falhar, a lista continua na tela e aparece o botão para tentar de novo.
+- Se eu atualizar a lista enquanto uma página ainda está carregando, a resposta antiga é descartada.
+- O servidor limita muitas requisições seguidas (erro 429). Então tanto as páginas quanto as imagens tentam de novo sozinhas, com um intervalo cada vez maior. O erro só aparece se todas as tentativas falharem.
 
 ## Organização
 

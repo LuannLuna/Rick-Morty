@@ -1,9 +1,19 @@
 {
   "sourceLanguage" : "pt-BR",
   "strings" : {
+    "Carregando personagens" : {},
     "Em construção" : {},
     "Favoritos" : {},
-    "Personagens" : {}
+    "Nenhum personagem encontrado" : {},
+    "Não foi possível atualizar" : {},
+    "Não foi possível carregar" : {},
+    "Não foi possível carregar mais personagens" : {},
+    "O servidor não respondeu como esperado. Tente novamente em instantes." : {},
+    "OK" : {},
+    "Personagens" : {},
+    "Sem conexão" : {},
+    "Tentar novamente" : {},
+    "Verifique sua internet e tente de novo." : {}
   },
   "version" : "1.0"
 }
