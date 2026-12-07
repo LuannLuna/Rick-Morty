@@ -1,11 +1,15 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import RickandMorty
 
 @Suite(.serialized)
 struct RemoteCharacterRepositoryTests {
     private func makeSUT(_ handler: @escaping StubURLProtocol.Handler) -> RemoteCharacterRepository {
-        RemoteCharacterRepository(client: APIClient(session: StubURLProtocol.session(handler)))
+        RemoteCharacterRepository(client: APIClient(
+            session: StubURLProtocol.session(handler),
+            retryDelays: [.zero, .zero]
+        ))
     }
 
     @Test func decodesPageAndNextPageNumber() async throws {
@@ -78,6 +82,30 @@ struct RemoteCharacterRepositoryTests {
         }
     }
 
+    @Test func rateLimitedRequestIsRetried() async throws {
+        let attempts = Counter()
+        let body = Fixtures.page(next: "null")
+        let sut = makeSUT { _ in attempts.next() < 3 ? (429, "") : (200, body) }
+
+        let page = try await sut.characters(page: 1, name: nil)
+
+        #expect(page.characters.count == 1)
+        #expect(attempts.value == 3)
+    }
+
+    @Test func persistentRateLimitThrowsAfterAllAttempts() async {
+        let attempts = Counter()
+        let sut = makeSUT { _ in
+            _ = attempts.next()
+            return (429, "")
+        }
+
+        await #expect(throws: CharacterError.server(statusCode: 429)) {
+            try await sut.characters(page: 1, name: nil)
+        }
+        #expect(attempts.value == 3)
+    }
+
     @Test func malformedBodyThrowsInvalidResponse() async {
         let sut = makeSUT { _ in (200, "not json") }
 
@@ -95,6 +123,19 @@ struct RemoteCharacterRepositoryTests {
 
         await #expect(throws: expected) {
             try await sut.characters(page: 1, name: nil)
+        }
+    }
+}
+
+private nonisolated final class Counter: Sendable {
+    private let count = Mutex(0)
+
+    var value: Int { count.withLock { $0 } }
+
+    func next() -> Int {
+        count.withLock {
+            $0 += 1
+            return $0
         }
     }
 }
