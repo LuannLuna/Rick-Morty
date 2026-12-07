@@ -1,9 +1,10 @@
 import SwiftUI
 
-@main struct MyApp: App {
+@main
+struct RickAndMortyApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
     }
 }
