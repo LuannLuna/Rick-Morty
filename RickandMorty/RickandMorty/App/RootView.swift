@@ -2,12 +2,14 @@ import SwiftUI
 
 /// Root screen with one navigation stack per tab.
 struct RootView: View {
+    let repository: any CharacterRepository
+
     var body: some View {
         TabView {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab {
                     NavigationStack {
-                        ContentUnavailableView("Em construção", systemImage: tab.systemImage)
+                        content(for: tab)
                             .navigationTitle(Text(tab.title))
                     }
                 } label: {
@@ -20,8 +22,18 @@ struct RootView: View {
             }
         }
     }
+
+    @ViewBuilder
+    private func content(for tab: AppTab) -> some View {
+        switch tab {
+        case .characters:
+            CharacterListView(viewModel: CharacterListViewModel(repository: repository))
+        case .favorites:
+            ContentUnavailableView("Em construção", systemImage: tab.systemImage)
+        }
+    }
 }
 
 #Preview {
-    RootView()
+    RootView(repository: RemoteCharacterRepository())
 }

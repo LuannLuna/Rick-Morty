@@ -1,0 +1,93 @@
+import SwiftUI
+
+struct CharacterListView: View {
+    @State private var viewModel: CharacterListViewModel
+
+    init(viewModel: CharacterListViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        content
+            .task { await viewModel.loadIfNeeded() }
+            .alert(
+                "Não foi possível atualizar",
+                isPresented: isShowingRefreshError,
+                presenting: viewModel.refreshError
+            ) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { error in
+                Text(error.message)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.state {
+        case .loading:
+            ProgressView("Carregando personagens")
+        case .empty:
+            ContentUnavailableView("Nenhum personagem encontrado", systemImage: "person.slash")
+        case .failed(let error):
+            ContentUnavailableView {
+                Label {
+                    Text(error.title)
+                } icon: {
+                    Image(systemName: error.systemImage)
+                }
+            } description: {
+                Text(error.message)
+            } actions: {
+                Button("Tentar novamente") {
+                    Task { await viewModel.retry() }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        case .loaded(let characters):
+            list(characters)
+        }
+    }
+
+    private func list(_ characters: [RMCharacter]) -> some View {
+        List {
+            ForEach(characters) { character in
+                CharacterRow(character: character)
+                    .onAppear {
+                        Task { await viewModel.loadNextPageIfNeeded(after: character) }
+                    }
+            }
+            footer
+        }
+        .listStyle(.plain)
+        .refreshable { await viewModel.reload() }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        switch viewModel.pageState {
+        case .idle:
+            EmptyView()
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .id(viewModel.itemCount)
+        case .failed:
+            VStack {
+                Text("Não foi possível carregar mais personagens")
+                    .multilineTextAlignment(.center)
+                Button("Tentar novamente") {
+                    Task { await viewModel.loadNextPage() }
+                }
+                .buttonStyle(.bordered)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var isShowingRefreshError: Binding<Bool> {
+        Binding(
+            get: { viewModel.refreshError != nil },
+            set: { if !$0 { viewModel.refreshError = nil } }
+        )
+    }
+}
