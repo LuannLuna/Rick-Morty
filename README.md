@@ -69,6 +69,12 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - As operações rodam no `MainActor`, visto que o volume de dados é pequeno.
 - Se o banco não abrir ou não salvar, o app mostra um erro em vez de fechar ou ignorar a falha.
 
+## Acessibilidade
+
+- Os textos usam os estilos do sistema, então acompanham o Dynamic Type. Nos tamanhos maiores, a linha da lista passa o nome para baixo da imagem.
+- Os botões só com ícone (filtro e favorito) têm um nome para o VoiceOver, e o filtro também informa o status escolhido.
+- As imagens são ignoradas pelo VoiceOver, visto que o nome já identifica o personagem. A linha é lida como um item só.
+
 ## Organização
 
 As pastas seguem as camadas:
@@ -100,6 +106,6 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- Dos itens opcionais, ainda falta a última lista disponível offline. Em acessibilidade, o app já usa componentes nativos e texto que escala, porém eu ainda não revisei com VoiceOver e texto ampliado.
+- Dos itens opcionais, ainda falta a última lista disponível offline. Em acessibilidade, eu conferi o texto ampliado no simulador, porém ainda não testei o VoiceOver em um aparelho.
 - Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.

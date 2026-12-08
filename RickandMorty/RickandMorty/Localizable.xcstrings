@@ -221,6 +221,17 @@
         }
       }
     },
+    "characterList.nextPage.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando mais personagens"
+          }
+        }
+      }
+    },
     "characterList.refresh.failed" : {
       "extractionState" : "manual",
       "localizations" : {

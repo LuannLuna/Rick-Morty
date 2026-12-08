@@ -99,6 +99,7 @@ struct CharacterListView: View {
             EmptyView()
         case .loading:
             ProgressView()
+                .accessibilityLabel(Text(.characterListNextPageLoading))
                 .frame(maxWidth: .infinity)
                 .id(viewModel.itemCount)
         case .failed:
