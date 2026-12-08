@@ -232,6 +232,17 @@
         }
       }
     },
+    "characterList.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem conexão. Esta é a última lista salva. Puxe para atualizar."
+          }
+        }
+      }
+    },
     "characterList.refresh.failed" : {
       "extractionState" : "manual",
       "localizations" : {

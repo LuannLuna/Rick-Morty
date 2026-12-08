@@ -1,7 +1,7 @@
 import Foundation
 
 /// A character from the series. Prefixed to avoid clashing with `Swift.Character`.
-nonisolated struct RMCharacter: Identifiable, Hashable, Sendable {
+nonisolated struct RMCharacter: Identifiable, Hashable, Codable, Sendable {
     let id: Int
     let name: String
     let status: CharacterStatus
@@ -17,13 +17,13 @@ nonisolated struct RMCharacter: Identifiable, Hashable, Sendable {
     let episodeCount: Int
 }
 
-nonisolated enum CharacterStatus: String, CaseIterable, Sendable {
+nonisolated enum CharacterStatus: String, CaseIterable, Codable, Sendable {
     case alive
     case dead
     case unknown
 }
 
-nonisolated enum CharacterGender: String, Sendable {
+nonisolated enum CharacterGender: String, Codable, Sendable {
     case female
     case male
     case genderless

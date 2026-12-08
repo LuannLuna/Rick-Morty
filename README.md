@@ -8,6 +8,7 @@ O app tem:
 - Detalhe do personagem.
 - Favoritos que continuam salvos depois de fechar o app.
 - Estados de carregando, vazio e erro.
+- Última lista disponível sem conexão.
 
 ## Como rodar
 
@@ -45,6 +46,13 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - A próxima página começa a carregar quando faltam 5 itens. Se falhar, a lista continua na tela e aparece o botão para tentar de novo.
 - Se eu atualizar a lista enquanto uma página ainda está carregando, a resposta antiga é descartada.
 - O servidor limita muitas requisições seguidas (erro 429). Então tanto as páginas quanto as imagens tentam de novo sozinhas, com um intervalo cada vez maior. O erro só aparece se todas as tentativas falharem.
+
+## Offline
+
+- A lista carregada é salva em um arquivo JSON na pasta Caches. Sem conexão, ela aparece com um aviso, e puxar para atualizar busca os dados de novo.
+- Eu escolhi um arquivo em vez do SwiftData porque é uma cópia descartável, que eu sempre leio e escrevo inteira. O sistema pode apagar a pasta Caches, e para um cache tudo bem.
+- Só a lista completa é salva. Resultados de busca e de filtro não, então sem conexão eles mostram o erro.
+- Sem conexão não tem paginação. As imagens dependem do que ainda estiver no cache de imagens.
 
 ## Busca
 
@@ -94,6 +102,7 @@ Eu uso Swift Testing. Os testes cobrem:
 - A API, com um `URLProtocol` falso e sem acessar a rede: decode, erros e a nova tentativa no 429.
 - A ViewModel da lista: paginação, busca, estados e respostas atrasadas.
 - Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
+- O offline: o arquivo da lista e quando ela é salva ou mostrada.
 
 Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não todos os estados de erro.
 
@@ -106,6 +115,7 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- Dos itens opcionais, ainda falta a última lista disponível offline. Em acessibilidade, eu conferi o texto ampliado no simulador, porém ainda não testei o VoiceOver em um aparelho.
+- No offline, eu simulei a falta de conexão no código para conferir a tela. Ainda não testei em um aparelho sem rede.
+- Em acessibilidade, eu conferi o texto ampliado no simulador, porém ainda não testei o VoiceOver em um aparelho.
 - Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.

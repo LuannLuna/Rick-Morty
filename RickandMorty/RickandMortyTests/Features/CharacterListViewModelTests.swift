@@ -207,7 +207,7 @@ struct CharacterSearchTests {
     }
 }
 
-private extension CharacterListViewModel {
+extension CharacterListViewModel {
     var ids: [Int] {
         if case .loaded(let characters) = state { characters.map(\.id) } else { [] }
     }

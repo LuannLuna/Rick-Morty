@@ -5,11 +5,12 @@ import SwiftUI
 @main
 struct RickAndMortyApp: App {
     private let repository: any CharacterRepository = RemoteCharacterRepository()
+    private let listCache: any CharacterListCache = FileCharacterListCache()
     @State private var favorites = FavoritesStore(repository: makeFavoritesRepository())
 
     var body: some Scene {
         WindowGroup {
-            RootView(repository: repository, favorites: favorites)
+            RootView(repository: repository, listCache: listCache, favorites: favorites)
                 .asyncImageURLSession(.images)
         }
     }
