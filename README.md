@@ -2,7 +2,12 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Eu já tenho a lista com paginação e busca por nome, a tela de detalhe e os favoritos. Os itens opcionais ainda faltam.
+O app tem:
+
+- Lista com imagem e nome, paginação e busca por nome.
+- Detalhe do personagem.
+- Favoritos que continuam salvos depois de fechar o app.
+- Estados de carregando, vazio e erro.
 
 ## Como rodar
 
@@ -20,18 +25,23 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - **REST**, como o enunciado indica.
 - **Nenhuma biblioteca externa**, visto que a própria plataforma já cobre o que o app precisa.
 
+## Arquitetura
+
+- **Apresentação:** as Views só desenham o estado e repassam as ações. As ViewModels (`CharacterListViewModel` e `FavoritesStore`) guardam o estado e as regras da tela.
+- **Navegação:** cada aba tem o seu `NavigationStack`, e a camada `App` monta os destinos.
+- **Dados:** as ViewModels dependem dos protocolos `CharacterRepository` e `FavoritesRepository`. As implementações (API e SwiftData) são criadas na camada `App`, então nos testes eu troco por versões falsas.
+
 ## Dados e concorrência
 
-- As telas vão depender só do protocolo `CharacterRepository`. A implementação usa `URLSession` com async/await.
+- A API é acessada com `URLSession` e async/await.
 - A requisição e o decode rodam fora do `MainActor` (`@concurrent`), então a UI não trava.
 - Os erros são tipados (`CharacterError`): sem conexão, não encontrado, erro do servidor, resposta inválida e cancelado.
 - Quando a busca não encontra nada, a API responde 404. Eu trato como lista vazia, não como erro.
 - A API manda um cache de 90 dias, então eu ignoro o cache local nas requisições. Assim o "tentar novamente" e a atualização trazem dados novos.
-- Os testes usam um `URLProtocol` falso, sem acessar a rede.
 
 ## Lista e estados
 
-- A ViewModel é `@Observable` e roda no `MainActor`. O estado da tela é um enum (carregando, lista, vazio ou erro), então não existem combinações contraditórias.
+- A ViewModel da lista é `@Observable` e roda no `MainActor`. O estado da tela é um enum (carregando, lista, vazio ou erro), então não existem combinações contraditórias.
 - A próxima página começa a carregar quando faltam 5 itens. Se falhar, a lista continua na tela e aparece o botão para tentar de novo.
 - Se eu atualizar a lista enquanto uma página ainda está carregando, a resposta antiga é descartada.
 - O servidor limita muitas requisições seguidas (erro 429). Então tanto as páginas quanto as imagens tentam de novo sozinhas, com um intervalo cada vez maior. O erro só aparece se todas as tentativas falharem.
@@ -52,7 +62,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Favoritos
 
-- Eu uso SwiftData, que já vem na plataforma. A tela depende só do protocolo `FavoritesRepository`.
+- Eu uso SwiftData, que já vem na plataforma.
 - Ao favoritar, eu guardo uma cópia dos dados do personagem. Assim a lista de favoritos abre sem requisição, porém os dados não se atualizam sozinhos.
 - O `FavoritesStore` é a ViewModel compartilhada entre o detalhe e a aba, então as duas telas ficam sempre iguais.
 - As operações rodam no `MainActor`, visto que o volume de dados é pequeno.
@@ -60,7 +70,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Organização
 
-Eu vou criando as pastas conforme elas ganham código:
+As pastas seguem as camadas:
 
 - `App`: entrada do app e composição.
 - `Domain`: modelos e protocolos.
@@ -69,6 +79,16 @@ Eu vou criando as pastas conforme elas ganham código:
 - `Shared`: componentes.
 
 Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com chaves como `characterList.search.prompt`. No código eu uso os símbolos que o Xcode gera a partir delas (`.characterListSearchPrompt`), então um erro de digitação quebra o build em vez de aparecer na tela.
+
+## Testes
+
+Eu uso Swift Testing. Os testes cobrem:
+
+- A API, com um `URLProtocol` falso e sem acessar a rede: decode, erros e a nova tentativa no 429.
+- A ViewModel da lista: paginação, busca, estados e respostas atrasadas.
+- Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
+
+Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não todos os estados de erro.
 
 ## Suposições
 
@@ -79,3 +99,6 @@ Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com ch
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
+- Os itens opcionais ainda não foram feitos: filtro por status e a última lista disponível offline. Em acessibilidade, o app já usa componentes nativos e texto que escala, porém eu ainda não revisei com VoiceOver e texto ampliado.
+- Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
+- Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.
