@@ -114,6 +114,21 @@ struct CharacterListViewModelTests {
 }
 
 struct CharacterSearchTests {
+    @Test func statusFilterReloadsAndIsKeptWhenPaginating() async {
+        let repository = FakeRepository([
+            .page([1], next: nil), .page([2], next: 2), .page([3], next: nil),
+        ])
+        let sut = CharacterListViewModel(repository: repository, debounce: .zero)
+        await sut.loadIfNeeded()
+
+        sut.statusFilter = .dead
+        await sut.loadIfNeeded()
+        await sut.loadNextPage()
+
+        #expect(await repository.requestedStatuses == [nil, .dead, .dead])
+        #expect(await repository.requestedPages == [1, 1, 2])
+    }
+
     private func makeSUT(
         _ answers: [FakeRepository.Answer],
         debounce: Duration = .zero
