@@ -14,12 +14,14 @@
   "files": [
     { "kind": "folder", "path": "RickandMorty", "target-membership": [ "RickandMorty" ] },
     { "kind": "folder", "path": "RickandMortyTests", "target-membership": [ "RickandMortyTests" ] },
+    { "kind": "folder", "path": "RickandMortyUITests", "target-membership": [ "RickandMortyUITests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/RickandMorty.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/RickandMortyTests.xctest", "id": "000000000000000000000121", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/RickandMortyUITests.xctest", "id": "000000000000000000000122", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
@@ -89,6 +91,32 @@
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/RickandMorty.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RickandMorty",
+      },
+    },
+    {
+      "name": "RickandMortyUITests",
+      "id": "000000000000000300000000",
+      "product": "Products/RickandMortyUITests.xctest",
+      "product-type": "bundle.ui-testing",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "dependencies": [
+        "RickandMorty",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.luannluna.RickandMortyUITests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1",
+        "TEST_TARGET_NAME": "RickandMorty",
       },
     },
   ],

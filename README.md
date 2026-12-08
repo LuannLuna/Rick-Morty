@@ -99,14 +99,18 @@ Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com ch
 
 ## Testes
 
-Eu uso Swift Testing. Os testes cobrem:
+Os testes unitários usam Swift Testing e cobrem:
 
 - A API, com um `URLProtocol` falso e sem acessar a rede: decode, erros e a nova tentativa no 429.
 - A ViewModel da lista: paginação, busca, estados e respostas atrasadas.
 - Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
 - O offline: o arquivo da lista e quando ela é salva ou mostrada.
 
-Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não todos os estados de erro. O offline eu também testei em um iPhone 11, sem rede.
+Os testes de UI usam XCUITest, visto que o Swift Testing não faz testes de UI. São poucos fluxos: abrir o detalhe, favoritar, remover um favorito, buscar sem resultado e tentar de novo depois de um erro.
+
+Eles não acessam a rede. Ao abrir com o argumento `-ui-testing`, o app usa um repositório falso, um banco em memória e um cache temporário. Esse código só existe no build de Debug.
+
+Além disso, as telas eu conferi manualmente no simulador, porém não todos os estados de erro. O offline eu também testei em um iPhone 11, sem rede.
 
 ## Suposições
 
@@ -118,5 +122,6 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
 - Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
-- Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
+- Não tem CI. Com mais tempo, eu rodaria os testes a cada PR.
+- Os testes de UI ainda não cobrem o filtro por status, o offline e a acessibilidade.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.
