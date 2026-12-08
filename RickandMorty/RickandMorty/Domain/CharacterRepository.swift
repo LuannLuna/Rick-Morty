@@ -2,7 +2,7 @@
 nonisolated protocol CharacterRepository: Sendable {
     /// Returns a page (starting at 1), optionally filtered by name.
     /// A search without matches returns an empty page.
-    func characters(page: Int, name: String?) async throws(CharacterError) -> CharacterPage
+    func characters(page: Int, name: String?, status: CharacterStatus?) async throws(CharacterError) -> CharacterPage
 
     func character(id: Int) async throws(CharacterError) -> RMCharacter
 }

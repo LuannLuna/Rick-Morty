@@ -177,6 +177,28 @@
         }
       }
     },
+    "characterList.filter.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos"
+          }
+        }
+      }
+    },
+    "characterList.filter.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrar por status"
+          }
+        }
+      }
+    },
     "characterList.loading" : {
       "extractionState" : "manual",
       "localizations" : {

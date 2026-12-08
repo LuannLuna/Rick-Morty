@@ -4,7 +4,7 @@ Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick
 
 O app tem:
 
-- Lista com imagem e nome, paginação e busca por nome.
+- Lista com imagem e nome, paginação, busca por nome e filtro por status.
 - Detalhe do personagem.
 - Favoritos que continuam salvos depois de fechar o app.
 - Estados de carregando, vazio e erro.
@@ -51,7 +51,8 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - A busca é feita no servidor e espera uma pausa de 400 ms na digitação, para não fazer uma requisição por letra.
 - Eu uso o `.task(id:)` do SwiftUI: quando o texto muda, a tarefa anterior é cancelada, inclusive a requisição em andamento.
 - Além do cancelamento, a ViewModel descarta respostas antigas, então um resultado atrasado não sobrescreve o novo.
-- A paginação mantém o nome buscado, e limpar o campo volta para a lista completa na hora.
+- O filtro por status (vivo, morto ou desconhecido) também é feito no servidor e combina com a busca. Ao escolher um status, a busca acontece na hora, sem a espera da digitação.
+- A paginação mantém o nome buscado e o status, e limpar o campo volta para a lista completa na hora.
 
 ## Detalhe e navegação
 
@@ -99,6 +100,6 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- Os itens opcionais ainda não foram feitos: filtro por status e a última lista disponível offline. Em acessibilidade, o app já usa componentes nativos e texto que escala, porém eu ainda não revisei com VoiceOver e texto ampliado.
+- Dos itens opcionais, ainda falta a última lista disponível offline. Em acessibilidade, o app já usa componentes nativos e texto que escala, porém eu ainda não revisei com VoiceOver e texto ampliado.
 - Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.

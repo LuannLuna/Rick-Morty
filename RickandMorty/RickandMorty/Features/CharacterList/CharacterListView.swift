@@ -15,7 +15,8 @@ struct CharacterListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .searchable(text: $viewModel.searchText, prompt: .characterListSearchPrompt)
         .autocorrectionDisabled()
-        .task(id: viewModel.searchText) { await viewModel.loadIfNeeded() }
+        .toolbar { statusMenu }
+        .task(id: viewModel.criteria) { await viewModel.loadIfNeeded() }
         .alert(
             .characterListRefreshFailed,
             isPresented: isShowingRefreshError,
@@ -25,6 +26,23 @@ struct CharacterListView: View {
         } message: { error in
             Text(error.message)
         }
+    }
+
+    private var statusMenu: some View {
+        Menu(
+            .characterListFilterTitle,
+            systemImage: viewModel.statusFilter == nil
+                ? "line.3.horizontal.decrease.circle"
+                : "line.3.horizontal.decrease.circle.fill"
+        ) {
+            Picker(.characterListFilterTitle, selection: $viewModel.statusFilter) {
+                Text(.characterListFilterAll).tag(CharacterStatus?.none)
+                ForEach(CharacterStatus.allCases, id: \.self) { status in
+                    Text(status.title).tag(Optional(status))
+                }
+            }
+        }
+        .accessibilityValue(Text(viewModel.statusFilter?.title ?? .characterListFilterAll))
     }
 
     @ViewBuilder

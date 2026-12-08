@@ -16,7 +16,7 @@ struct RemoteCharacterRepositoryTests {
         let body = Fixtures.page(next: "\"https://rickandmortyapi.com/api/character?page=2&name=rick\"")
         let sut = makeSUT { _ in (200, body) }
 
-        let page = try await sut.characters(page: 1, name: "rick")
+        let page = try await sut.characters(page: 1, name: "rick", status: nil)
 
         #expect(page.nextPage == 2)
         let rick = try #require(page.characters.first)
@@ -32,7 +32,7 @@ struct RemoteCharacterRepositoryTests {
         let body = Fixtures.page(next: "null")
         let sut = makeSUT { _ in (200, body) }
 
-        let page = try await sut.characters(page: 42, name: nil)
+        let page = try await sut.characters(page: 42, name: nil, status: nil)
 
         #expect(page.nextPage == nil)
     }
@@ -46,13 +46,23 @@ struct RemoteCharacterRepositoryTests {
             return (isExpected ? 200 : 500, body)
         }
 
-        _ = try await sut.characters(page: 3, name: "rick s")
+        _ = try await sut.characters(page: 3, name: "rick s", status: nil)
+    }
+
+    @Test func sendsStatusFilter() async throws {
+        let body = Fixtures.page(next: "null")
+        let sut = makeSUT { request in
+            let isExpected = request.url?.query() == "page=1&status=dead"
+            return (isExpected ? 200 : 500, body)
+        }
+
+        _ = try await sut.characters(page: 1, name: nil, status: .dead)
     }
 
     @Test func searchWithoutMatchesReturnsEmptyPage() async throws {
         let sut = makeSUT { _ in (404, #"{"error":"There is nothing here"}"#) }
 
-        let page = try await sut.characters(page: 1, name: "zzz")
+        let page = try await sut.characters(page: 1, name: "zzz", status: nil)
 
         #expect(page == CharacterPage(characters: [], nextPage: nil))
     }
@@ -90,7 +100,7 @@ struct RemoteCharacterRepositoryTests {
         let sut = makeSUT { _ in (500, "") }
 
         await #expect(throws: CharacterError.server(statusCode: 500)) {
-            try await sut.characters(page: 1, name: nil)
+            try await sut.characters(page: 1, name: nil, status: nil)
         }
     }
 
@@ -99,7 +109,7 @@ struct RemoteCharacterRepositoryTests {
         let body = Fixtures.page(next: "null")
         let sut = makeSUT { _ in attempts.next() < 3 ? (429, "") : (200, body) }
 
-        let page = try await sut.characters(page: 1, name: nil)
+        let page = try await sut.characters(page: 1, name: nil, status: nil)
 
         #expect(page.characters.count == 1)
         #expect(attempts.value == 3)
@@ -113,7 +123,7 @@ struct RemoteCharacterRepositoryTests {
         }
 
         await #expect(throws: CharacterError.server(statusCode: 429)) {
-            try await sut.characters(page: 1, name: nil)
+            try await sut.characters(page: 1, name: nil, status: nil)
         }
         #expect(attempts.value == 3)
     }
@@ -122,7 +132,7 @@ struct RemoteCharacterRepositoryTests {
         let sut = makeSUT { _ in (200, "not json") }
 
         await #expect(throws: CharacterError.invalidResponse) {
-            try await sut.characters(page: 1, name: nil)
+            try await sut.characters(page: 1, name: nil, status: nil)
         }
     }
 
@@ -134,7 +144,7 @@ struct RemoteCharacterRepositoryTests {
         let sut = makeSUT { _ in throw URLError(code) }
 
         await #expect(throws: expected) {
-            try await sut.characters(page: 1, name: nil)
+            try await sut.characters(page: 1, name: nil, status: nil)
         }
     }
 }

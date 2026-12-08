@@ -17,7 +17,7 @@ nonisolated struct RMCharacter: Identifiable, Hashable, Sendable {
     let episodeCount: Int
 }
 
-nonisolated enum CharacterStatus: String, Sendable {
+nonisolated enum CharacterStatus: String, CaseIterable, Sendable {
     case alive
     case dead
     case unknown
