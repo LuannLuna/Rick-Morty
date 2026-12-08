@@ -61,7 +61,9 @@ struct CharacterListView: View {
     private func list(_ characters: [RMCharacter]) -> some View {
         List {
             ForEach(characters) { character in
-                CharacterRow(character: character)
+                NavigationLink(value: character) {
+                    CharacterRow(character: character)
+                }
                     .onAppear {
                         Task { await viewModel.loadNextPageIfNeeded(after: character) }
                     }

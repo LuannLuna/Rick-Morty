@@ -66,6 +66,18 @@ struct RemoteCharacterRepositoryTests {
         #expect(character.id == 1)
     }
 
+    @Test func unknownPlacesBecomeNil() async throws {
+        let body = Fixtures.rick
+            .replacing("Earth (C-137)", with: "unknown")
+            .replacing("Citadel of Ricks", with: "unknown")
+        let sut = makeSUT { _ in (200, body) }
+
+        let character = try await sut.character(id: 1)
+
+        #expect(character.originName == nil)
+        #expect(character.locationName == nil)
+    }
+
     @Test func missingCharacterThrowsNotFound() async {
         let sut = makeSUT { _ in (404, "{}") }
 

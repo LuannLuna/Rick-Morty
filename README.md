@@ -2,7 +2,7 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação e busca por nome. Detalhe e favoritos ainda faltam.
+> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação, busca por nome e a tela de detalhe. Os favoritos ainda faltam.
 
 ## Como rodar
 
@@ -43,6 +43,13 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - Além do cancelamento, a ViewModel descarta respostas antigas, então um resultado atrasado não sobrescreve o novo.
 - A paginação mantém o nome buscado, e limpar o campo volta para a lista completa na hora.
 
+## Detalhe e navegação
+
+- A lista usa `NavigationLink(value:)`, e o destino é montado na camada `App`. Assim a lista não conhece a tela de detalhe.
+- A API já devolve na lista todos os dados que o detalhe mostra. Então eu passo o personagem adiante, sem uma nova requisição e sem estado de carregamento. Por isso essa tela ainda não tem ViewModel.
+- O status aparece com ícone e texto, para não depender só de uma imagem.
+- Quando a API manda `unknown` como origem ou localização, eu mostro "Desconhecida".
+
 ## Organização
 
 Eu vou criando as pastas conforme elas ganham código:
@@ -58,6 +65,7 @@ Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com ch
 ## Suposições
 
 - A busca por nome é feita no servidor, ignorando espaços no começo e no fim.
+- Nomes, espécie, tipo e lugares aparecem em inglês, como a API envia.
 - Os favoritos ficam só no aparelho, sem sincronização.
 
 ## Limitações e o que eu faria com mais tempo

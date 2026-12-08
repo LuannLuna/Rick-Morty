@@ -27,10 +27,15 @@ struct CharacterImage: View {
             }
         }
         .id(attempt)
-        .frame(width: size, height: size)
+        .frame(width: side, height: side)
         .background(.quaternary)
         .clipShape(.rect(cornerRadius: 8))
         .accessibilityHidden(true)
+    }
+
+    /// Keeps the large picture inside the screen with the biggest text sizes.
+    private var side: CGFloat {
+        min(size, 320)
     }
 
     /// Retries skip the local cache so that a stored failure is not served again.
