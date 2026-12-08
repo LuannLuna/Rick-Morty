@@ -20,7 +20,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Decisões
 
-- **SwiftUI e MVVM.** Eu sei que o enunciado prefere MVVM-C. Porém, o app tem poucos fluxos e uma navegação linear, então, por enquanto, o Coordinator seria uma camada a mais sem ganho. Para a navegação eu uso `NavigationStack`.
+- **SwiftUI e MVVM.** Eu sei que o enunciado prefere MVVM-C. Porém, o app tem poucos fluxos e uma navegação linear, então, por enquanto, o Coordinator seria uma camada a mais sem ganho. Para a navegação eu uso `NavigationStack`. Se quiser ver a versão com Coordinator, ela está na branch [`feat/mvvm-c`](https://github.com/LuannLuna/Rick-Morty/tree/feat/mvvm-c).
 - **iOS 27 como versão mínima.** É um projeto novo, sem usuários em versões antigas. Assim eu posso usar o cache nativo do `AsyncImage`, sem precisar de uma biblioteca de imagens.
 - **Swift 6.** O compilador ajuda a verificar a segurança de concorrência, e o isolamento padrão é o `MainActor`.
 - **REST**, como o enunciado indica.
