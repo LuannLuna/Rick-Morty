@@ -3,6 +3,7 @@ import SwiftUI
 /// Root screen with one navigation stack per tab.
 struct RootView: View {
     let repository: any CharacterRepository
+    @Bindable var favorites: FavoritesStore
 
     var body: some View {
         TabView {
@@ -12,7 +13,7 @@ struct RootView: View {
                         content(for: tab)
                             .navigationTitle(Text(tab.title))
                             .navigationDestination(for: RMCharacter.self) { character in
-                                CharacterDetailView(character: character)
+                                CharacterDetailView(character: character, favorites: favorites)
                             }
                     }
                 } label: {
@@ -24,6 +25,9 @@ struct RootView: View {
                 }
             }
         }
+        .alert(.favoritesSaveFailed, isPresented: $favorites.saveFailed) {
+            Button(.commonOk, role: .cancel) {}
+        }
     }
 
     @ViewBuilder
@@ -32,11 +36,14 @@ struct RootView: View {
         case .characters:
             CharacterListView(viewModel: CharacterListViewModel(repository: repository))
         case .favorites:
-            ContentUnavailableView(.favoritesUnderConstruction, systemImage: tab.systemImage)
+            FavoritesView(favorites: favorites)
         }
     }
 }
 
 #Preview {
-    RootView(repository: RemoteCharacterRepository())
+    RootView(
+        repository: RemoteCharacterRepository(),
+        favorites: FavoritesStore(repository: UnavailableFavoritesRepository())
+    )
 }

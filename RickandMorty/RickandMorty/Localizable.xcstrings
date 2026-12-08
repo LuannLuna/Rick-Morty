@@ -287,13 +287,68 @@
         }
       }
     },
-    "favorites.underConstruction" : {
+    "favorites.add" : {
       "extractionState" : "manual",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em construção"
+            "value" : "Adicionar aos favoritos"
+          }
+        }
+      }
+    },
+    "favorites.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no coração na tela de um personagem para guardar ele aqui."
+          }
+        }
+      }
+    },
+    "favorites.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum favorito ainda"
+          }
+        }
+      }
+    },
+    "favorites.loadFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os favoritos"
+          }
+        }
+      }
+    },
+    "favorites.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover dos favoritos"
+          }
+        }
+      }
+    },
+    "favorites.saveFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o favorito"
           }
         }
       }

@@ -17,13 +17,13 @@ nonisolated struct RMCharacter: Identifiable, Hashable, Sendable {
     let episodeCount: Int
 }
 
-nonisolated enum CharacterStatus: Sendable {
+nonisolated enum CharacterStatus: String, Sendable {
     case alive
     case dead
     case unknown
 }
 
-nonisolated enum CharacterGender: Sendable {
+nonisolated enum CharacterGender: String, Sendable {
     case female
     case male
     case genderless

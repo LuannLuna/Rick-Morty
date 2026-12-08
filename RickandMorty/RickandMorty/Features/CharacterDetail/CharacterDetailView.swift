@@ -3,6 +3,7 @@ import SwiftUI
 /// Shows the data the list already loaded, so there is no request and no loading state.
 struct CharacterDetailView: View {
     let character: RMCharacter
+    let favorites: FavoritesStore
 
     var body: some View {
         List {
@@ -36,6 +37,14 @@ struct CharacterDetailView: View {
         }
         .navigationTitle(character.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button(
+                favorites.isFavorite(character) ? .favoritesRemove : .favoritesAdd,
+                systemImage: favorites.isFavorite(character) ? "heart.fill" : "heart"
+            ) {
+                favorites.toggle(character)
+            }
+        }
     }
 
     private func row(_ label: LocalizedStringResource, value: Text) -> some View {
@@ -65,7 +74,8 @@ struct CharacterDetailView: View {
                 locationName: nil,
                 imageURL: URL(string: "https://rickandmortyapi.com/api/character/avatar/1.jpeg"),
                 episodeCount: 51
-            )
+            ),
+            favorites: FavoritesStore(repository: UnavailableFavoritesRepository())
         )
     }
 }
