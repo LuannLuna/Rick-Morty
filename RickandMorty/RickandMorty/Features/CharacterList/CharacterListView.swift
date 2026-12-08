@@ -2,9 +2,11 @@ import SwiftUI
 
 struct CharacterListView: View {
     @State private var viewModel: CharacterListViewModel
+    private let onSelect: (RMCharacter) -> Void
 
-    init(viewModel: CharacterListViewModel) {
+    init(viewModel: CharacterListViewModel, onSelect: @escaping (RMCharacter) -> Void) {
         _viewModel = State(initialValue: viewModel)
+        self.onSelect = onSelect
     }
 
     var body: some View {
@@ -84,9 +86,7 @@ struct CharacterListView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(characters) { character in
-                NavigationLink(value: character) {
-                    CharacterRow(character: character)
-                }
+                CharacterButton(character: character, action: onSelect)
                     .onAppear {
                         Task { await viewModel.loadNextPageIfNeeded(after: character) }
                     }

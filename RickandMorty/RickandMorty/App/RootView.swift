@@ -1,21 +1,18 @@
 import SwiftUI
 
-/// Root screen with one navigation stack per tab.
+/// Root screen with one coordinator per tab.
 struct RootView: View {
-    let repository: any CharacterRepository
-    let listCache: any CharacterListCache
-    @Bindable var favorites: FavoritesStore
+    let coordinator: AppCoordinator
 
     var body: some View {
+        @Bindable var favorites = coordinator.favoritesStore
+
         TabView {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab {
-                    NavigationStack {
+                    CoordinatorView(coordinator: coordinator.coordinator(for: tab), favorites: favorites) {
                         content(for: tab)
                             .navigationTitle(Text(tab.title))
-                            .navigationDestination(for: RMCharacter.self) { character in
-                                CharacterDetailView(character: character, favorites: favorites)
-                            }
                     }
                 } label: {
                     Label {
@@ -35,17 +32,19 @@ struct RootView: View {
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .characters:
-            CharacterListView(viewModel: CharacterListViewModel(repository: repository, cache: listCache))
+            CharacterListView(
+                viewModel: coordinator.listViewModel,
+                onSelect: coordinator.characters.showDetail
+            )
         case .favorites:
-            FavoritesView(favorites: favorites)
+            FavoritesView(
+                favorites: coordinator.favoritesStore,
+                onSelect: coordinator.favorites.showDetail
+            )
         }
     }
 }
 
 #Preview {
-    RootView(
-        repository: RemoteCharacterRepository(),
-        listCache: FileCharacterListCache(),
-        favorites: FavoritesStore(repository: UnavailableFavoritesRepository())
-    )
+    RootView(coordinator: AppCoordinator(dependencies: AppDependencies.make()))
 }
