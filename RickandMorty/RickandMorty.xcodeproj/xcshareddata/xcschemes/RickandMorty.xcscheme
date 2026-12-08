@@ -12,6 +12,9 @@
          <TestableReference skipped="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000200000000" BuildableName="RickandMortyTests.xctest" BlueprintName="RickandMortyTests" ReferencedContainer="container:RickandMorty.xcodeproj"/>
          </TestableReference>
+         <TestableReference skipped="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000300000000" BuildableName="RickandMortyUITests.xctest" BlueprintName="RickandMortyUITests" ReferencedContainer="container:RickandMorty.xcodeproj"/>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB">
