@@ -29,7 +29,7 @@ struct RootView: View {
         case .characters:
             CharacterListView(viewModel: CharacterListViewModel(repository: repository))
         case .favorites:
-            ContentUnavailableView("Em construção", systemImage: tab.systemImage)
+            ContentUnavailableView(.favoritesUnderConstruction, systemImage: tab.systemImage)
         }
     }
 }

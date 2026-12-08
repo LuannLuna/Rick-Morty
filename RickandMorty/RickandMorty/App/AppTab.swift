@@ -7,8 +7,8 @@ enum AppTab: CaseIterable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .characters: "Personagens"
-        case .favorites: "Favoritos"
+        case .characters: .tabCharacters
+        case .favorites: .tabFavorites
         }
     }
 

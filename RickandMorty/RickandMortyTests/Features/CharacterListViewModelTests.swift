@@ -113,6 +113,85 @@ struct CharacterListViewModelTests {
     }
 }
 
+struct CharacterSearchTests {
+    private func makeSUT(
+        _ answers: [FakeRepository.Answer],
+        debounce: Duration = .zero
+    ) -> (CharacterListViewModel, FakeRepository) {
+        let repository = FakeRepository(answers)
+        return (CharacterListViewModel(repository: repository, debounce: debounce), repository)
+    }
+
+    @Test func searchSendsTrimmedTextAndKeepsItOnNextPage() async {
+        let (sut, repository) = makeSUT([.page([1], next: 2), .page([2], next: nil)])
+        sut.searchText = "  rick "
+
+        await sut.loadIfNeeded()
+        await sut.loadNextPage()
+
+        #expect(sut.ids == [1, 2])
+        #expect(await repository.requestedNames == ["rick", "rick"])
+    }
+
+    @Test func searchWithoutMatchesShowsEmptyState() async {
+        let (sut, _) = makeSUT([.page([], next: nil)])
+        sut.searchText = "zzz"
+
+        await sut.loadIfNeeded()
+
+        #expect(sut.state == .empty)
+        #expect(sut.query == "zzz")
+    }
+
+    @Test func cancelledTypingSendsNoRequest() async {
+        let (sut, repository) = makeSUT([], debounce: .seconds(60))
+        sut.searchText = "ri"
+
+        let typing = Task { await sut.loadIfNeeded() }
+        typing.cancel()
+        await typing.value
+
+        #expect(await repository.requestedNames.isEmpty)
+    }
+
+    @Test func olderSearchDoesNotOverrideNewerOne() async {
+        let gate = Gate()
+        let (sut, _) = makeSUT([.held(gate, ids: [1]), .page([2], next: nil)])
+        sut.searchText = "ri"
+        let slow = Task { await sut.loadIfNeeded() }
+        await gate.waitUntilReached()
+
+        sut.searchText = "rick"
+        await sut.loadIfNeeded()
+        gate.open()
+        await slow.value
+
+        #expect(sut.ids == [2])
+    }
+
+    @Test func clearingSearchRestoresFullListWithoutWaiting() async {
+        let (sut, repository) = makeSUT([.page([1], next: nil), .page([2], next: nil)], debounce: .zero)
+        sut.searchText = "rick"
+        await sut.loadIfNeeded()
+
+        sut.searchText = ""
+        await sut.loadIfNeeded()
+
+        #expect(sut.ids == [2])
+        #expect(await repository.requestedNames == ["rick", ""])
+    }
+
+    @Test func sameTextDoesNotFetchAgain() async {
+        let (sut, repository) = makeSUT([.page([1], next: nil)])
+        await sut.loadIfNeeded()
+
+        sut.searchText = "   "
+        await sut.loadIfNeeded()
+
+        #expect(await repository.requestedPages == [1])
+    }
+}
+
 private extension CharacterListViewModel {
     var ids: [Int] {
         if case .loaded(let characters) = state { characters.map(\.id) } else { [] }

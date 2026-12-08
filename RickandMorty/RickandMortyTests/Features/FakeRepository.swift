@@ -11,6 +11,7 @@ actor FakeRepository: CharacterRepository {
 
     private var answers: [Answer]
     private(set) var requestedPages: [Int] = []
+    private(set) var requestedNames: [String] = []
 
     init(_ answers: [Answer]) {
         self.answers = answers
@@ -18,6 +19,7 @@ actor FakeRepository: CharacterRepository {
 
     func characters(page: Int, name: String?) async throws(CharacterError) -> CharacterPage {
         requestedPages.append(page)
+        requestedNames.append(name ?? "")
         guard !answers.isEmpty else { throw .invalidResponse }
         switch answers.removeFirst() {
         case .page(let ids, let next):

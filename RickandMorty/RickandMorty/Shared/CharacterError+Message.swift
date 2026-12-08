@@ -3,13 +3,13 @@ import SwiftUI
 /// User-facing text for each error.
 extension CharacterError {
     var title: LocalizedStringResource {
-        self == .offline ? "Sem conexão" : "Não foi possível carregar"
+        self == .offline ? .errorOfflineTitle : .errorGenericTitle
     }
 
     var message: LocalizedStringResource {
         self == .offline
-            ? "Verifique sua internet e tente de novo."
-            : "O servidor não respondeu como esperado. Tente novamente em instantes."
+            ? .errorOfflineMessage
+            : .errorGenericMessage
     }
 
     var systemImage: String {
