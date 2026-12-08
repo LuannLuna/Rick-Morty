@@ -40,7 +40,8 @@ struct CharacterDetailView: View {
 
     private func row(_ label: LocalizedStringResource, value: some View) -> some View {
         LabeledContent {
-            value
+            // The default secondary color falls short of the contrast audit.
+            value.foregroundStyle(.primary)
         } label: {
             Text(label)
         }

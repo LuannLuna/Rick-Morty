@@ -17,6 +17,15 @@ struct ListScreen {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "resultado")).firstMatch
     }
 
+    var offlineNotice: XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sem conexão")).firstMatch
+    }
+
+    func filter(by status: String) {
+        app.buttons["Filtrar por status"].tap()
+        app.buttons[status].tap()
+    }
+
     func search(_ text: String) {
         let field = app.searchFields.firstMatch
         field.tap()
