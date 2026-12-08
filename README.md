@@ -20,7 +20,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Decisões
 
-- **SwiftUI e MVVM-C.** Esta é a branch `feat/mvvm-c`, com a navegação em Coordinators, como o enunciado prefere. A `main` usa MVVM com `NavigationStack`.
+- **SwiftUI e MVVM-C**, como o enunciado prefere. A navegação fica em Coordinators, e as telas não conhecem os destinos.
 - **iOS 27 como versão mínima.** É um projeto novo, sem usuários em versões antigas. Assim eu posso usar o cache nativo do `AsyncImage`, sem precisar de uma biblioteca de imagens.
 - **Swift 6.** O compilador ajuda a verificar a segurança de concorrência, e o isolamento padrão é o `MainActor`.
 - **REST**, como o enunciado indica.
@@ -124,7 +124,7 @@ Além disso, as telas eu conferi manualmente no simulador, porém não todos os 
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- O VoiceOver eu testei na `main`, e não repeti nesta branch.
+- Os testes com VoiceOver foram feitos antes da mudança para Coordinators, que trocou a linha da lista por um botão. Falta repetir.
 - Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
 - Não tem CI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os testes de UI não cobrem a paginação nem a persistência depois de reabrir o app.
