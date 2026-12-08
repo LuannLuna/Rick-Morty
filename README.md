@@ -53,6 +53,8 @@ Eu vou criando as pastas conforme elas ganham código:
 - `Features`: telas e ViewModels.
 - `Shared`: componentes.
 
+Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com chaves como `characterList.search.prompt`. No código eu uso os símbolos que o Xcode gera a partir delas (`.characterListSearchPrompt`), então um erro de digitação quebra o build em vez de aparecer na tela.
+
 ## Suposições
 
 - A busca por nome é feita no servidor, ignorando espaços no começo e no fim.

@@ -13,15 +13,15 @@ struct CharacterListView: View {
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .searchable(text: $viewModel.searchText, prompt: "Buscar por nome")
+        .searchable(text: $viewModel.searchText, prompt: .characterListSearchPrompt)
         .autocorrectionDisabled()
         .task(id: viewModel.searchText) { await viewModel.loadIfNeeded() }
         .alert(
-            "Não foi possível atualizar",
+            .characterListRefreshFailed,
             isPresented: isShowingRefreshError,
             presenting: viewModel.refreshError
         ) { _ in
-            Button("OK", role: .cancel) {}
+            Button(.commonOk, role: .cancel) {}
         } message: { error in
             Text(error.message)
         }
@@ -31,10 +31,10 @@ struct CharacterListView: View {
     private var content: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView("Carregando personagens")
+            ProgressView(.characterListLoading)
         case .empty:
             if viewModel.query.isEmpty {
-                ContentUnavailableView("Nenhum personagem encontrado", systemImage: "person.slash")
+                ContentUnavailableView(.characterListEmpty, systemImage: "person.slash")
             } else {
                 ContentUnavailableView.search(text: viewModel.query)
             }
@@ -48,7 +48,7 @@ struct CharacterListView: View {
             } description: {
                 Text(error.message)
             } actions: {
-                Button("Tentar novamente") {
+                Button(.commonRetry) {
                     Task { await viewModel.retry() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -83,9 +83,9 @@ struct CharacterListView: View {
                 .id(viewModel.itemCount)
         case .failed:
             VStack {
-                Text("Não foi possível carregar mais personagens")
+                Text(.characterListNextPageFailed)
                     .multilineTextAlignment(.center)
-                Button("Tentar novamente") {
+                Button(.commonRetry) {
                     Task { await viewModel.loadNextPage() }
                 }
                 .buttonStyle(.bordered)
