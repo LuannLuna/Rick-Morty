@@ -3,6 +3,7 @@ import SwiftUI
 /// Root screen with one navigation stack per tab.
 struct RootView: View {
     let repository: any CharacterRepository
+    let listCache: any CharacterListCache
     @Bindable var favorites: FavoritesStore
 
     var body: some View {
@@ -34,7 +35,7 @@ struct RootView: View {
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .characters:
-            CharacterListView(viewModel: CharacterListViewModel(repository: repository))
+            CharacterListView(viewModel: CharacterListViewModel(repository: repository, cache: listCache))
         case .favorites:
             FavoritesView(favorites: favorites)
         }
@@ -44,6 +45,7 @@ struct RootView: View {
 #Preview {
     RootView(
         repository: RemoteCharacterRepository(),
+        listCache: FileCharacterListCache(),
         favorites: FavoritesStore(repository: UnavailableFavoritesRepository())
     )
 }

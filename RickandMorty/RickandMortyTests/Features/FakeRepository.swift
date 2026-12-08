@@ -39,6 +39,22 @@ actor FakeRepository: CharacterRepository {
     }
 }
 
+actor FakeListCache: CharacterListCache {
+    private(set) var ids: [Int]
+
+    init(ids: [Int] = []) {
+        self.ids = ids
+    }
+
+    func save(_ characters: [RMCharacter]) {
+        ids = characters.map(\.id)
+    }
+
+    func load() -> [RMCharacter] {
+        ids.map { .stub(id: $0) }
+    }
+}
+
 /// Lets a test pause a request and resume it later.
 nonisolated final class Gate: Sendable {
     private let reached = AsyncStream.makeStream(of: Void.self)

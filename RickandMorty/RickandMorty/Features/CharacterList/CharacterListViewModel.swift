@@ -19,6 +19,8 @@ final class CharacterListViewModel {
 
     private(set) var state: State = .loading
     private(set) var pageState: PageState = .idle
+    /// `true` while the list on screen is the one saved earlier.
+    private(set) var isShowingSavedList = false
     /// Set when a refresh fails and the current list is kept.
     var refreshError: CharacterError?
     /// Text typed in the search field.
@@ -41,6 +43,7 @@ final class CharacterListViewModel {
     }
 
     private let repository: any CharacterRepository
+    private let cache: (any CharacterListCache)?
     private let debounce: Duration
     private var nextPage: Int?
     /// Bumped on every reload so that older responses are discarded.
@@ -52,8 +55,13 @@ final class CharacterListViewModel {
         if case .loaded(let characters) = state { characters.count } else { 0 }
     }
 
-    init(repository: any CharacterRepository, debounce: Duration = .milliseconds(400)) {
+    init(
+        repository: any CharacterRepository,
+        cache: (any CharacterListCache)? = nil,
+        debounce: Duration = .milliseconds(400)
+    ) {
         self.repository = repository
+        self.cache = cache
         self.debounce = debounce
     }
 
@@ -75,6 +83,7 @@ final class CharacterListViewModel {
             appliedStatus = status
             nextPage = nil
             pageState = .idle
+            isShowingSavedList = false
             state = .loading
         }
         guard state == .loading else { return }
@@ -95,13 +104,23 @@ final class CharacterListViewModel {
             guard current == generation else { return }
             nextPage = page.nextPage
             pageState = .idle
+            isShowingSavedList = false
             state = page.characters.isEmpty ? .empty : .loaded(page.characters)
+            await save(page.characters)
         } catch {
             guard current == generation, error != .cancelled else { return }
             if case .loaded = state {
                 refreshError = error
-            } else {
+                return
+            }
+            let saved = error == .offline && isUnfiltered ? await cache?.load() ?? [] : []
+            guard current == generation else { return }
+            if saved.isEmpty {
                 state = .failed(error)
+            } else {
+                nextPage = nil
+                isShowingSavedList = true
+                state = .loaded(saved)
             }
         }
     }
@@ -125,12 +144,24 @@ final class CharacterListViewModel {
             let result = try await repository.characters(page: page, name: query, status: appliedStatus)
             guard current == generation, case .loaded(let characters) = state else { return }
             let knownIDs = Set(characters.map(\.id))
-            state = .loaded(characters + result.characters.filter { !knownIDs.contains($0.id) })
+            let all = characters + result.characters.filter { !knownIDs.contains($0.id) }
+            state = .loaded(all)
             nextPage = result.nextPage
             pageState = .idle
+            await save(all)
         } catch {
             guard current == generation else { return }
             pageState = error == .cancelled ? .idle : .failed
         }
+    }
+
+    /// Only the full list is cached, not search or filter results.
+    private var isUnfiltered: Bool {
+        query.isEmpty && appliedStatus == nil
+    }
+
+    private func save(_ characters: [RMCharacter]) async {
+        guard isUnfiltered, !characters.isEmpty else { return }
+        await cache?.save(characters)
     }
 }

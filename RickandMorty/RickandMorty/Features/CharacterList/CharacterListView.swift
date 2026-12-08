@@ -78,6 +78,11 @@ struct CharacterListView: View {
 
     private func list(_ characters: [RMCharacter]) -> some View {
         List {
+            if viewModel.isShowingSavedList {
+                Label(.characterListOffline, systemImage: "wifi.slash")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             ForEach(characters) { character in
                 NavigationLink(value: character) {
                     CharacterRow(character: character)
