@@ -20,7 +20,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Decisões
 
-- **SwiftUI e MVVM.** Eu sei que o enunciado prefere MVVM-C. Porém, o app tem poucos fluxos e uma navegação linear, então, por enquanto, o Coordinator seria uma camada a mais sem ganho. Para a navegação eu uso `NavigationStack`. Se quiser ver a versão com Coordinator, ela está na branch [`feat/mvvm-c`](https://github.com/LuannLuna/Rick-Morty/tree/feat/mvvm-c).
+- **SwiftUI e MVVM-C**, como o enunciado prefere. A navegação fica em Coordinators, e as telas não conhecem os destinos.
 - **iOS 27 como versão mínima.** É um projeto novo, sem usuários em versões antigas. Assim eu posso usar o cache nativo do `AsyncImage`, sem precisar de uma biblioteca de imagens.
 - **Swift 6.** O compilador ajuda a verificar a segurança de concorrência, e o isolamento padrão é o `MainActor`.
 - **REST**, como o enunciado indica.
@@ -29,7 +29,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 ## Arquitetura
 
 - **Apresentação:** as Views só desenham o estado e repassam as ações. As ViewModels (`CharacterListViewModel` e `FavoritesStore`) guardam o estado e as regras da tela.
-- **Navegação:** cada aba tem o seu `NavigationStack`, e a camada `App` monta os destinos.
+- **Navegação:** cada aba tem um `TabCoordinator`, que é dono do caminho (`path`). As telas só avisam o que foi tocado, o Coordinator decide para onde ir, e o `CoordinatorView` é o único que conhece os destinos. O `AppCoordinator` monta as ViewModels.
 - **Dados:** as ViewModels dependem dos protocolos `CharacterRepository` e `FavoritesRepository`. As implementações (API e SwiftData) são criadas na camada `App`, então nos testes eu troco por versões falsas.
 
 ## Dados e concorrência
@@ -64,7 +64,7 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 
 ## Detalhe e navegação
 
-- A lista usa `NavigationLink(value:)`, e o destino é montado na camada `App`. Assim a lista não conhece a tela de detalhe.
+- A linha da lista é um botão que chama `onSelect`, então a lista não conhece a tela de detalhe. Como não é um `NavigationLink`, eu desenho o indicador de seta.
 - A API já devolve na lista todos os dados que o detalhe mostra. Então eu passo o personagem adiante, sem uma nova requisição e sem estado de carregamento. Por isso essa tela não tem uma ViewModel própria, só usa a dos favoritos.
 - O status aparece com ícone e texto, para não depender só de uma imagem.
 - Quando a API manda `unknown` como origem ou localização, eu mostro "Desconhecida".
@@ -105,6 +105,7 @@ Os testes unitários usam Swift Testing e cobrem:
 - A ViewModel da lista: paginação, busca, estados e respostas atrasadas.
 - Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
 - O offline: o arquivo da lista e quando ela é salva ou mostrada.
+- A navegação: o Coordinator empilha o detalhe e cada aba tem o seu caminho.
 
 Os testes de UI usam XCUITest, visto que o Swift Testing não faz testes de UI. São poucos fluxos: abrir o detalhe, favoritar, remover um favorito, buscar sem resultado, tentar de novo depois de um erro, filtrar por status e abrir sem conexão.
 
@@ -123,6 +124,7 @@ Além disso, as telas eu conferi manualmente no simulador, porém não todos os 
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
+- Os testes com VoiceOver foram feitos antes da mudança para Coordinators, que trocou a linha da lista por um botão. Falta repetir.
 - Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
 - Não tem CI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os testes de UI não cobrem a paginação nem a persistência depois de reabrir o app.

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FavoritesView: View {
     let favorites: FavoritesStore
+    let onSelect: (RMCharacter) -> Void
 
     var body: some View {
         if favorites.loadFailed {
@@ -31,9 +32,7 @@ struct FavoritesView: View {
         } else {
             List {
                 ForEach(favorites.characters) { character in
-                    NavigationLink(value: character) {
-                        CharacterRow(character: character)
-                    }
+                    CharacterButton(character: character, action: onSelect)
                     .swipeActions {
                         Button(.favoritesRemove, systemImage: "heart.slash", role: .destructive) {
                             favorites.remove(character)
