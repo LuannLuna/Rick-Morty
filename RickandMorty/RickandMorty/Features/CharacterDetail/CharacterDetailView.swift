@@ -13,16 +13,7 @@ struct CharacterDetailView: View {
                     .listRowBackground(Color.clear)
             }
             Section {
-                LabeledContent {
-                    // A `Label` would take the list's icon column and stretch the row.
-                    HStack(spacing: 6) {
-                        Image(systemName: character.status.systemImage)
-                            .accessibilityHidden(true)
-                        Text(character.status.title)
-                    }
-                } label: {
-                    Text(.characterDetailStatus)
-                }
+                row(.characterDetailStatus, value: status)
                 row(.characterDetailSpecies, value: Text(character.species))
                 if let type = character.type {
                     row(.characterDetailType, value: Text(type))
@@ -47,11 +38,22 @@ struct CharacterDetailView: View {
         }
     }
 
-    private func row(_ label: LocalizedStringResource, value: Text) -> some View {
+    private func row(_ label: LocalizedStringResource, value: some View) -> some View {
         LabeledContent {
             value
         } label: {
             Text(label)
+        }
+        // VoiceOver reads the label and the value together.
+        .accessibilityElement(children: .combine)
+    }
+
+    // A `Label` would take the list's icon column and stretch the row.
+    private var status: some View {
+        HStack(spacing: 6) {
+            Image(systemName: character.status.systemImage)
+                .accessibilityHidden(true)
+            Text(character.status.title)
         }
     }
 

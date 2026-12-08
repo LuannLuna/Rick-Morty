@@ -21,10 +21,13 @@ struct FavoritesView: View {
                     Text(.favoritesEmptyTitle)
                 } icon: {
                     Image(systemName: "heart")
+                        .accessibilityHidden(true)
                 }
             } description: {
                 Text(.favoritesEmptyMessage)
             }
+            // VoiceOver reads the title and the message together.
+            .accessibilityElement(children: .combine)
         } else {
             List {
                 ForEach(favorites.characters) { character in

@@ -82,6 +82,8 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 - Os textos usam os estilos do sistema, então acompanham o Dynamic Type. Nos tamanhos maiores, a linha da lista passa o nome para baixo da imagem.
 - Os botões só com ícone (filtro e favorito) têm um nome para o VoiceOver, e o filtro também informa o status escolhido.
 - As imagens são ignoradas pelo VoiceOver, visto que o nome já identifica o personagem. A linha é lida como um item só.
+- No detalhe, o VoiceOver lê o rótulo e o valor juntos, como "Status, Vivo".
+- Nos favoritos vazios, o título e a explicação são lidos como um item só.
 
 ## Organização
 
@@ -104,7 +106,7 @@ Eu uso Swift Testing. Os testes cobrem:
 - Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
 - O offline: o arquivo da lista e quando ela é salva ou mostrada.
 
-Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não todos os estados de erro.
+Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não todos os estados de erro. O offline eu também testei em um iPhone 11, sem rede.
 
 ## Suposições
 
@@ -115,7 +117,6 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- No offline, eu simulei a falta de conexão no código para conferir a tela. Ainda não testei em um aparelho sem rede.
-- Em acessibilidade, eu conferi o texto ampliado no simulador, porém ainda não testei o VoiceOver em um aparelho.
+- Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
 - Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.
