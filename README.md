@@ -2,7 +2,7 @@
 
 Olá! Este é um app iOS que lista e mostra os detalhes dos personagens de *Rick and Morty*, usando a [Rick and Morty API](https://rickandmortyapi.com/documentation) (REST).
 
-> Ainda está em desenvolvimento. Por enquanto eu tenho a lista de personagens com paginação, busca por nome e a tela de detalhe. Os favoritos ainda faltam.
+> Ainda está em desenvolvimento. Eu já tenho a lista com paginação e busca por nome, a tela de detalhe e os favoritos. Os itens opcionais ainda faltam.
 
 ## Como rodar
 
@@ -46,9 +46,17 @@ Você vai precisar do Xcode 27 e de um iPhone (ou simulador) com iOS 27. Não te
 ## Detalhe e navegação
 
 - A lista usa `NavigationLink(value:)`, e o destino é montado na camada `App`. Assim a lista não conhece a tela de detalhe.
-- A API já devolve na lista todos os dados que o detalhe mostra. Então eu passo o personagem adiante, sem uma nova requisição e sem estado de carregamento. Por isso essa tela ainda não tem ViewModel.
+- A API já devolve na lista todos os dados que o detalhe mostra. Então eu passo o personagem adiante, sem uma nova requisição e sem estado de carregamento. Por isso essa tela não tem uma ViewModel própria, só usa a dos favoritos.
 - O status aparece com ícone e texto, para não depender só de uma imagem.
 - Quando a API manda `unknown` como origem ou localização, eu mostro "Desconhecida".
+
+## Favoritos
+
+- Eu uso SwiftData, que já vem na plataforma. A tela depende só do protocolo `FavoritesRepository`.
+- Ao favoritar, eu guardo uma cópia dos dados do personagem. Assim a lista de favoritos abre sem requisição, porém os dados não se atualizam sozinhos.
+- O `FavoritesStore` é a ViewModel compartilhada entre o detalhe e a aba, então as duas telas ficam sempre iguais.
+- As operações rodam no `MainActor`, visto que o volume de dados é pequeno.
+- Se o banco não abrir ou não salvar, o app mostra um erro em vez de fechar ou ignorar a falha.
 
 ## Organização
 
@@ -66,7 +74,7 @@ Os textos da interface ficam no String Catalog (`Localizable.xcstrings`), com ch
 
 - A busca por nome é feita no servidor, ignorando espaços no começo e no fim.
 - Nomes, espécie, tipo e lugares aparecem em inglês, como a API envia.
-- Os favoritos ficam só no aparelho, sem sincronização.
+- Os favoritos ficam só no aparelho, sem sincronização, na ordem em que foram adicionados.
 
 ## Limitações e o que eu faria com mais tempo
 
