@@ -60,6 +60,23 @@ final class RickandMortyUITests: XCTestCase {
         XCTAssertTrue(list.character("Rick Sanchez").waitForExistence(timeout: 5))
     }
 
+    func testStatusFilterChangesTheList() {
+        launch()
+        XCTAssertTrue(list.character("Rick Sanchez").waitForExistence(timeout: 5))
+
+        list.filter(by: "Morto")
+
+        XCTAssertTrue(list.character("Rick Sanchez").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(list.character("Birdperson").waitForExistence(timeout: 5))
+    }
+
+    func testOfflineShowsTheSavedListWithANotice() {
+        launch(scenario: "offline")
+
+        XCTAssertTrue(list.offlineNotice.waitForExistence(timeout: 5))
+        XCTAssertTrue(list.character("Rick Sanchez").exists)
+    }
+
     private func launch(scenario: String = "success") {
         app.launchArguments = ["-ui-testing"]
         app.launchEnvironment = ["UI_TESTING_SCENARIO": scenario]

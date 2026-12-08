@@ -8,16 +8,19 @@ extension AppDependencies {
     static func uiTesting() -> AppDependencies? {
         let process = ProcessInfo.processInfo
         guard process.arguments.contains("-ui-testing") else { return nil }
+        let scenario = process.environment["UI_TESTING_SCENARIO"]
+        let cacheURL = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
+        let repository = StubCharacterRepository(scenario: scenario)
+        // Offline starts with a list saved by an earlier session.
+        if scenario == "offline" {
+            try? JSONEncoder().encode(repository.characters).write(to: cacheURL)
+        }
         do {
             let database = ModelConfiguration(isStoredInMemoryOnly: true)
             let container = try ModelContainer(for: FavoriteCharacter.self, configurations: database)
             return AppDependencies(
-                repository: StubCharacterRepository(
-                    failsFirstRequest: process.environment["UI_TESTING_SCENARIO"] == "errorThenSuccess"
-                ),
-                listCache: FileCharacterListCache(
-                    fileURL: .temporaryDirectory.appending(path: "\(UUID().uuidString).json")
-                ),
+                repository: repository,
+                listCache: FileCharacterListCache(fileURL: cacheURL),
                 favorites: SwiftDataFavoritesRepository(container: container)
             )
         } catch {
@@ -28,10 +31,12 @@ extension AppDependencies {
 
 private actor StubCharacterRepository: CharacterRepository {
     private var failsFirstRequest: Bool
-    private let characters: [RMCharacter]
+    private let isOffline: Bool
+    nonisolated let characters: [RMCharacter]
 
-    init(failsFirstRequest: Bool) {
-        self.failsFirstRequest = failsFirstRequest
+    init(scenario: String?) {
+        failsFirstRequest = scenario == "errorThenSuccess"
+        isOffline = scenario == "offline"
         // A local picture, so that no row keeps a spinner running during the tests.
         let imageURL = URL.temporaryDirectory.appending(path: "ui-testing.png")
         let size = CGSize(width: 10, height: 10)
@@ -53,6 +58,7 @@ private actor StubCharacterRepository: CharacterRepository {
     }
 
     func characters(page: Int, name: String?, status: CharacterStatus?) async throws(CharacterError) -> CharacterPage {
+        if isOffline { throw .offline }
         if failsFirstRequest {
             failsFirstRequest = false
             throw .server(statusCode: 500)

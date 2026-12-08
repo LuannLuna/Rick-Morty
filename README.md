@@ -106,7 +106,9 @@ Os testes unitários usam Swift Testing e cobrem:
 - Os favoritos: o repositório com SwiftData, inclusive reabrindo o banco, e a ViewModel.
 - O offline: o arquivo da lista e quando ela é salva ou mostrada.
 
-Os testes de UI usam XCUITest, visto que o Swift Testing não faz testes de UI. São poucos fluxos: abrir o detalhe, favoritar, remover um favorito, buscar sem resultado e tentar de novo depois de um erro.
+Os testes de UI usam XCUITest, visto que o Swift Testing não faz testes de UI. São poucos fluxos: abrir o detalhe, favoritar, remover um favorito, buscar sem resultado, tentar de novo depois de um erro, filtrar por status e abrir sem conexão.
+
+Também tem a auditoria de acessibilidade do sistema (`performAccessibilityAudit()`) na lista, no detalhe e nos favoritos vazios. Ela apontou contraste baixo nos valores do detalhe, que eu corrigi. Eu ignoro só dois avisos de componentes nativos: o texto cortado no campo de busca e o Dynamic Type nos textos do `ContentUnavailableView`.
 
 Eles não acessam a rede. Ao abrir com o argumento `-ui-testing`, o app usa um repositório falso, um banco em memória e um cache temporário. Esse código só existe no build de Debug.
 
@@ -123,5 +125,5 @@ Além disso, as telas eu conferi manualmente no simulador, porém não todos os 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
 - Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
 - Não tem CI. Com mais tempo, eu rodaria os testes a cada PR.
-- Os testes de UI ainda não cobrem o filtro por status, o offline e a acessibilidade.
+- Os testes de UI não cobrem a paginação nem a persistência depois de reabrir o app.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.
