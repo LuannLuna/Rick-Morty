@@ -21,6 +21,11 @@ nonisolated struct CharacterPageDTO: Decodable, Sendable {
 nonisolated struct CharacterDTO: Decodable, Sendable {
     struct Place: Decodable, Sendable {
         let name: String
+
+        /// The API sends the text "unknown" for places it does not know.
+        var knownName: String? {
+            name == "unknown" ? nil : name
+        }
     }
 
     let id: Int
@@ -42,8 +47,8 @@ nonisolated struct CharacterDTO: Decodable, Sendable {
             species: species,
             type: type.isEmpty ? nil : type,
             gender: domainGender,
-            originName: origin.name,
-            locationName: location.name,
+            originName: origin.knownName,
+            locationName: location.knownName,
             imageURL: URL(string: image),
             episodeCount: episode.count
         )

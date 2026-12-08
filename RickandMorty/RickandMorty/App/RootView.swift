@@ -11,6 +11,9 @@ struct RootView: View {
                     NavigationStack {
                         content(for: tab)
                             .navigationTitle(Text(tab.title))
+                            .navigationDestination(for: RMCharacter.self) { character in
+                                CharacterDetailView(character: character)
+                            }
                     }
                 } label: {
                     Label {

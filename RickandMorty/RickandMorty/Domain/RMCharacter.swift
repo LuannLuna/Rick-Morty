@@ -9,8 +9,10 @@ nonisolated struct RMCharacter: Identifiable, Hashable, Sendable {
     /// Species subtype. `nil` when the API has none.
     let type: String?
     let gender: CharacterGender
-    let originName: String
-    let locationName: String
+    /// `nil` when the origin is unknown.
+    let originName: String?
+    /// `nil` when the last location is unknown.
+    let locationName: String?
     let imageURL: URL?
     let episodeCount: Int
 }
