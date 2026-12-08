@@ -117,6 +117,6 @@ Não tem testes de UI. As telas eu conferi manualmente no simulador, porém não
 ## Limitações e o que eu faria com mais tempo
 
 - Hoje é um único target, então a separação entre as camadas é só por convenção. Com mais tempo, eu dividiria em pacotes do Swift Package Manager.
-- Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios, porém não fiz uma revisão completa do app.
+- Em acessibilidade, eu conferi o texto ampliado no simulador. Com o VoiceOver, eu testei no iPhone 11 o detalhe e os favoritos vazios. A lista de favoritos e a remoção eu testei sem ele, e ainda falta passar com ele pela lista, pela busca e pelo filtro.
 - Não tem CI nem testes de UI. Com mais tempo, eu rodaria os testes a cada PR.
 - Os favoritos não se atualizam se os dados mudarem na API. Eu buscaria os dados de novo ao abrir o detalhe, e o repositório já tem o `character(id:)` para isso.
